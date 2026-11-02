@@ -728,6 +728,15 @@ Plasma does not consume `appearance.nix` and owns its appearance settings.
   KDE/QtQuick surfaces fall back to light colors.
 - `kdePackages.plasma-integration` and `kdePackages.qqc2-desktop-style` are
   installed explicitly for KDE apps launched outside Plasma.
+- `home.nix` installs a user drop-in for `xdg-desktop-portal.service` with
+  `QT_QPA_PLATFORMTHEME=kde`. OpenURI launches (for example, PDFs opened from
+  Telegram in Okular) inherit the portal's environment, not the launcher's.
+  A running portal can predate Hyprland's `envd` import: the affected Okular
+  process had no Qt platform-theme variable, while menu launches were themed.
+  This setting is valid in both Hyprland and Plasma; the active `kdeglobals`
+  still determines the palette. Apply with rebuild and a fresh login so the
+  portal receives the new environment. PDF page recoloring is a separate
+  Okular accessibility option and is not enabled by this fix.
 - Generated `qt5ct.conf` / `qt6ct.conf` still exist and use `style=kvantum`
   with local `catppuccin-macchiato.conf` color schemes, but they are no longer
   the global platform theme for the Hyprland session.

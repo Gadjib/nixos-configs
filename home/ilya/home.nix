@@ -236,6 +236,14 @@ in
   '';
 
   xdg.configFile = {
+    # OpenURI launches applications with the portal's environment, which may
+    # predate Hyprland's envd import. KDE integration is valid in Plasma too;
+    # the active session's kdeglobals still selects the actual color scheme.
+    "systemd/user/xdg-desktop-portal.service.d/qt-theme.conf".text = ''
+      [Service]
+      Environment=QT_QPA_PLATFORMTHEME=kde
+    '';
+
     # Replace the app-generated entry that can pin an obsolete store path.
     # Hidden disables XDG autostart; the normal application launcher remains.
     "autostart/bitwarden.desktop" = {
