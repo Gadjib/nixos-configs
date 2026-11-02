@@ -181,6 +181,9 @@ in
     "systemd/user/drkonqi-coredump-launcher@.service.d/10-live-display.conf".text = ''
       [Service]
       ExecCondition=${drkonqiDisplayAvailable}/bin/drkonqi-display-available
+      # A display socket can survive compositor shutdown. If Qt still aborts,
+      # do not feed the crash reporter's own core back into its socket unit.
+      LimitCORE=0
     '';
   };
 

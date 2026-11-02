@@ -878,6 +878,9 @@ ordinary application data remains shared under the same Unix user and HOME.
   DrKonqi behavior in a live Plasma session but prevents a compositor-shutdown
   crash from making DrKonqi abort without a display and recursively report its
   own aborts.
+  The drop-in also sets `LimitCORE=0`: the socket check can race compositor
+  shutdown, so a launcher that still aborts must not generate another core
+  and recursively trigger itself. Other applications retain normal coredumps.
 
 ## Пользовательские Пакеты
 
@@ -1717,6 +1720,11 @@ Rofi используется для:
 - Wi-Fi menu;
 - Bluetooth menu;
 - password prompt in Wi-Fi menu.
+`rofi.nix` patches Rofi 2.0's global key action handler to ignore events when
+there is no active view. A captured Wayland crash dispatched a keyboard event
+inside `wayland_window_mode_destroy` during cleanup, then dereferenced the
+already cleared view in `rofi_view_trigger_global_action`. The guard preserves
+the window mode and normal keybindings; rebuilding Rofi locally is required.
 
 Launcher behavior:
 

@@ -7,7 +7,17 @@ in
 {
   programs.rofi = {
     enable = true;
-    package = pkgs.rofi;
+    package = pkgs.rofi.override {
+      rofi-unwrapped = pkgs.rofi-unwrapped.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          # Wayland roundtrips during cleanup can dispatch keys after the
+          # active view has been freed. Ignore actions without a live view.
+          substituteInPlace source/view.c --replace-fail \
+            'static void rofi_view_trigger_global_action(KeyBindingAction action) {' \
+            'static void rofi_view_trigger_global_action(KeyBindingAction action) { if (rofi_view_get_active() == NULL) return;'
+        '';
+      });
+    };
     terminal = "kitty";
     extraConfig = {
       modi = "drun,run,window";
