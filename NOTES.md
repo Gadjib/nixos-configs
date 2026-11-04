@@ -1766,6 +1766,13 @@ Rofi theme is opaque: `bg = #24273a`, `surface = #363a4f`.
 
 Файл: `home/ilya/fish/fish.nix`.
 
+Автоматическая генерация completions из man pages отключена на обоих уровнях:
+`modules/nixos/users.nix` (NixOS) и `home/ilya/fish/fish.nix` (Home Manager),
+`programs.fish.generateCompletions = false`. Это убирает отдельные локальные
+derivations `*_fish-completions` для установленных пакетов. Встроенные Fish
+completions, vendor completions пакетов и явные shell integrations остаются;
+для команд без готовых completions разбор man pages автоматически не выполняется.
+
 Interactive init:
 
 - Oh My Fish from `pkgs.oh-my-fish`
