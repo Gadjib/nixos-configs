@@ -19,7 +19,7 @@ in
 
   programs.fish = {
     enable = true;
-    generateCompletions = false;
+    generateCompletions = true;
     interactiveShellInit = ''
       set -gx OMF_PATH ${pkgs.oh-my-fish}/share/oh-my-fish
       set -gx OMF_CONFIG /home/ilya/.config/omf
