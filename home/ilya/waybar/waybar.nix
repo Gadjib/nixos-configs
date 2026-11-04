@@ -51,6 +51,7 @@
           "class<Throne>" = " 󰒍";
           "class<([Cc]ode|code-url-handler)>" = " 󰨞";
           "class<org\\.kde\\.dolphin>" = " ";
+          "class<(org\\.kde\\.kdeconnect.*|kdeconnect-app|kdeconnect-settings)>" = " ";
           "class<([Tt]hunar)>" = " ";
           "class<[Oo]bsidian>" = " 󰠮";
           "class<([Ss]team|steam_app_.*)>" = " ";

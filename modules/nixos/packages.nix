@@ -5,6 +5,7 @@ let
 in
 {
   programs.firefox.enable = true;
+  programs.kdeconnect.enable = true;
   programs.steam = {
     enable = true;
     package = pkgs.steam.override {

@@ -568,6 +568,14 @@ broken IPv6 attempts.
 ### `modules/nixos/packages.nix`
 
 Системные программы: Firefox и Steam включены через собственные NixOS-модули.
+KDE Connect включен через `programs.kdeconnect.enable` в `packages.nix`:
+модуль устанавливает `kdePackages.kdeconnect-kde` и открывает TCP/UDP
+1714–1764 для обнаружения устройств и обмена данными. Приложение доступно
+в Hyprland и Plasma как `KDE Connect` (`kdeconnect-app`); daemon доступен
+через штатную D-Bus activation. Телефон и компьютер должны быть в одной
+доступной локальной сети; сопряжение подтверждается на обоих устройствах.
+Waybar содержит отдельную иконку телефона для окон KDE Connect; фактический
+app_id нужно сверить после первого запуска.
 Steam package sets `GLOBIGNORE=/vault` in `extraPreBwrapCmds` so the generated
 FHS wrapper does not stat or bind the `/vault` tree while enumerating
 host directories. This prevents unavailable shares below `/vault` from delaying Steam's
