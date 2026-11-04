@@ -142,7 +142,6 @@ in
 
   home.packages = with pkgs; [
     waybar
-    rofi
     awww
     mako
     wlogout

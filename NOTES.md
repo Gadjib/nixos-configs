@@ -1733,6 +1733,10 @@ there is no active view. A captured Wayland crash dispatched a keyboard event
 inside `wayland_window_mode_destroy` during cleanup, then dereferenced the
 already cleared view in `rofi_view_trigger_global_action`. The guard preserves
 the window mode and normal keybindings; rebuilding Rofi locally is required.
+Rofi устанавливается только модулем `programs.rofi`: отдельного `pkgs.rofi`
+в `home.packages` быть не должно. Штатный и патченный варианты имеют одинаковые
+пути (`lib/pkgconfig/rofi.pc` и другие), поэтому их одновременная установка
+вызывает ошибку `pkgs.buildEnv` при сборке `home-manager-path`.
 
 Launcher behavior:
 
