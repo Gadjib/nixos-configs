@@ -12,7 +12,7 @@
       }
 
       rofi_menu() {
-        rofi -dmenu -i -matching fuzzy -no-custom -p "$1"
+        rofi -dmenu -i -matching fuzzy -no-custom -format i -p "$1"
       }
 
       wifi_device() {
@@ -22,7 +22,7 @@
 
       wifi_state="$(nmcli -t --escape no -f WIFI general 2>/dev/null | head -n1 || true)"
       device="$(wifi_device || true)"
-      active_connection="$(nmcli -t --escape no -f NAME,TYPE connection show --active 2>/dev/null | awk -F: '$2 == "802-11-wireless" { print $1; exit }')"
+      active_connection="$(nmcli -t --escape no -f TYPE,NAME connection show --active 2>/dev/null | awk 'sub(/^802-11-wireless:/, "") && !found { print; found = 1 }')"
 
       menu_items=()
       if [[ "$wifi_state" == "enabled" ]]; then
@@ -38,14 +38,20 @@
         menu_items+=("󰖩 Enable Wi-Fi")
       fi
 
-      networks_file="$(mktemp)"
-      trap 'rm -f "$networks_file"' EXIT
+      network_ssids=()
+      network_security=()
 
       if [[ "$wifi_state" == "enabled" ]]; then
-        index=0
-        while IFS=: read -r in_use ssid signal security; do
+        network_number=0
+        # The first three fields cannot contain colons. Keep the entire SSID as the final field.
+        while IFS= read -r row; do
+          [[ "$row" =~ ^([^:]*):([^:]*):([^:]*):(.*)$ ]] || continue
+          in_use="''${BASH_REMATCH[1]}"
+          signal="''${BASH_REMATCH[2]}"
+          security="''${BASH_REMATCH[3]}"
+          ssid="''${BASH_REMATCH[4]}"
           [[ -z "$ssid" ]] && continue
-          index=$((index + 1))
+          ((++network_number))
 
           lock_icon=""
           [[ -n "$security" ]] && lock_icon=""
@@ -53,13 +59,16 @@
           active_icon=" "
           [[ "$in_use" == "*" ]] && active_icon="●"
 
-          printf '%s\t%s\t%s\n' "$index" "$ssid" "$security" >> "$networks_file"
-          menu_items+=("''${index}  ''${active_icon}  ''${signal}%  ''${lock_icon}  ''${ssid}")
-        done < <(nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY device wifi list --rescan no 2>/dev/null)
+          menu_index="''${#menu_items[@]}"
+          network_ssids[menu_index]="$ssid"
+          network_security[menu_index]="$security"
+          menu_items+=("''${network_number}  ''${active_icon}  ''${signal}%  ''${lock_icon}  ''${ssid}")
+        done < <(nmcli -t --escape no -f IN-USE,SIGNAL,SECURITY,SSID device wifi list --rescan no 2>/dev/null)
       fi
 
-      choice="$(printf '%s\n' "''${menu_items[@]}" | rofi_menu "Wi-Fi")"
-      [[ -z "$choice" ]] && exit 0
+      menu_index="$(printf '%s\n' "''${menu_items[@]}" | rofi_menu "Wi-Fi")" || exit 0
+      [[ "$menu_index" =~ ^(0|[1-9][0-9]*)$ ]] || exit 0
+      choice="''${menu_items[menu_index]-}"
 
       case "$choice" in
         "󰤨 Connected:"*)
@@ -83,22 +92,19 @@
           notify "Disconnected"
           ;;
         *)
-          selected_index="$(awk '{ print $1 }' <<< "$choice")"
-          [[ "$selected_index" =~ ^[0-9]+$ ]] || exit 0
+          ssid="''${network_ssids[menu_index]-}"
+          [[ -n "$ssid" ]] || exit 0
+          security="''${network_security[menu_index]}"
 
-          row="$(awk -F $'\t' -v index="$selected_index" '$1 == index { print; exit }' "$networks_file")"
-          [[ -n "$row" ]] || exit 0
-          IFS=$'\t' read -r _ ssid security <<< "$row"
-
-          if nmcli connection show "$ssid" >/dev/null 2>&1; then
-            if nmcli connection up "$ssid"; then
+          if nmcli connection show id "$ssid" >/dev/null 2>&1; then
+            if nmcli connection up id "$ssid"; then
               notify "Connected to $ssid"
               exit 0
             fi
           fi
 
           if [[ -n "$security" ]]; then
-            password="$(rofi -dmenu -password -p "Password for $ssid")"
+            password="$(rofi -dmenu -password -p "Password for $ssid")" || exit 0
             [[ -z "$password" ]] && exit 0
             nmcli device wifi connect "$ssid" password "$password"
           else

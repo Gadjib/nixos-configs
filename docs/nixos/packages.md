@@ -27,6 +27,12 @@ Firefox и Steam включены через собственные NixOS-мод
 Obsidian установлен в этом списке как пользовательское desktop-приложение из
 nixpkgs.
 
+SKlauncher установлен вместо Prism Launcher через локальный пакет
+`home/ilya/packages/sklauncher.nix`: официальный JAR запускается с Java 21
+через `steam-run` для совместимости загружаемых Java/JavaFX и игровых библиотек.
+Для самообновления JAR копируется при первом запуске в
+`${XDG_DATA_HOME:-~/.local/share}/sklauncher/SKlauncher.jar`.
+
 VS Code управляется отдельно через `home/ilya/vscode/vscode.nix`, включая его
 декларативные extensions и user settings, поэтому в `manual.nix` не дублируется.
 

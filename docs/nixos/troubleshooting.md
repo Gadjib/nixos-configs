@@ -42,14 +42,15 @@ sudo nixos-rebuild test --flake /home/ilya/nixos-config#thinkpad-nix
 
 ## Home Manager не применился
 
-Проверьте, что rebuild прошел через flake:
+Проверьте сервис, который применяет Home Manager из NixOS flake:
 
 ```bash
-home-manager generations
+systemctl status home-manager-ilya.service
+journalctl -b -u home-manager-ilya.service
 ls -la ~/.config/hypr ~/.config/waybar ~/.config/fish
 ```
 
-Home Manager подключен в `flake.nix`, поэтому отдельный `home-manager switch` обычно не нужен.
+Чтобы вернуть одну проблемную настройку, см. [rollback.md](rollback.md#rollback-home-manager).
 
 ## Не хватает места в /boot
 

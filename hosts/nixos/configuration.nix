@@ -71,7 +71,10 @@ in
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
   networking.hostName = "thinkpad-nix";
-  networking.firewall.allowedTCPPorts = [ 6767 ];
+  networking.firewall.allowedTCPPorts = [ 6767 7777 ];
+  # Happ TUN changes the default route while its upstream sockets use Wi-Fi.
+  # Accept replies arriving on an interface other than the reverse route.
+  networking.firewall.checkReversePath = "loose";
   networking.enableIPv6 = false;
   networking.networkmanager.enable = true;
   networking.networkmanager.dispatcherScripts = [

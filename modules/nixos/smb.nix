@@ -21,9 +21,9 @@ let
   dispatcher = pkgs.writeShellScript "home-smb-dispatcher" ''
     case "''${2:-}" in
       up|down|dhcp4-change|reapply)
-        # Don't wait for CIFS inside NetworkManager's dispatcher. Restarting
-        # the short reconciliation job makes the latest network state win.
-        ${pkgs.systemd}/bin/systemctl --no-block restart home-smb-refresh.service
+        # Serialize the short reconciliation checks through the dispatcher.
+        # The service queues CIFS jobs without waiting for the actual mounts.
+        ${pkgs.systemd}/bin/systemctl start home-smb-refresh.service
         ;;
     esac
   '';
@@ -47,6 +47,9 @@ in
     after = [ "NetworkManager.service" ];
     wants = [ "NetworkManager.service" ];
     wantedBy = [ "multi-user.target" ];
+    # NetworkManager can emit many legitimate events during activation.
+    # This oneshot has no automatic restart loop to rate-limit.
+    unitConfig.StartLimitIntervalSec = 0;
     serviceConfig = {
       Type = "oneshot";
       ExecStart = refresh;

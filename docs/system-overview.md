@@ -169,7 +169,7 @@ dry-run, коммитит изменение и лишь затем делает
 ```bash
 systemctl status display-manager
 journalctl -b -p warning
-home-manager generations
+journalctl -b -u home-manager-ilya.service
 nh os info
 hyprctl monitors
 ```

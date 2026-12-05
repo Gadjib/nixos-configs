@@ -8,6 +8,8 @@ Home Manager декларативно управляет пользовател�
 
 В `flake.nix` используется `home-manager.nixosModules.home-manager`, а пользователь `ilya` импортируется из `home/ilya/home.nix`. Поэтому обычный `nh os switch /home/ilya/nixos-config` применяет и системную, и пользовательскую часть.
 
+При активации NixOS пользовательскую конфигурацию применяет `home-manager-ilya.service`. Пакеты Home Manager доступны в `/etc/profiles/per-user/ilya` благодаря `home-manager.useUserPackages = true`.
+
 ## Что держать в Home Manager
 
 - CLI-программы для пользователя: `bat`, `eza`, `fd`, `ripgrep`, `yazi`, `lazygit`.
@@ -60,14 +62,17 @@ git commit -m "Describe the Home Manager change"
 nh os switch /home/ilya/nixos-config
 ```
 
-Отдельные Home Manager команды:
+Проверить активацию и доступные команды пользователя:
 
 ```bash
-home-manager generations
-home-manager switch --rollback
-home-manager packages
-home-manager option programs.fish.enable
+systemctl status home-manager-ilya.service
+journalctl -b -u home-manager-ilya.service
+ls /etc/profiles/per-user/ilya/bin
 ```
+
+## Откат
+
+Системное поколение содержит свою конфигурацию Home Manager. Для возврата только одной пользовательской настройки [исправьте нужные строки в `home/ilya` и пересоберите NixOS](rollback.md#rollback-home-manager). Если в рабочей копии есть правки, которые ещё нельзя применять, используйте отдельный `git worktree`.
 
 ## Типичные ошибки
 
@@ -78,8 +83,7 @@ home-manager option programs.fish.enable
 ## Troubleshooting
 
 ```bash
-home-manager generations
-home-manager packages
+journalctl -b -u home-manager-ilya.service
 ls -la ~/.config/hypr ~/.config/waybar ~/.config/fish
 git diff home/ilya
 nh os test /home/ilya/nixos-config
@@ -90,7 +94,6 @@ nh os test /home/ilya/nixos-config
 ```bash
 nvim home/ilya/home.nix
 nvim home/ilya/fish/fish.nix
-home-manager generations
-home-manager switch --rollback
+systemctl status home-manager-ilya.service
 nh os test /home/ilya/nixos-config
 ```

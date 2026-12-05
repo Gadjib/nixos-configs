@@ -8,11 +8,21 @@
     fastfetch
     ffmpeg
     glow
-    mpv
+    (mpv.override {
+      # Reuse the system's Node.js for YouTube extraction.
+      yt-dlp = (yt-dlp.override { jsRuntime = nodejs; }).overrideAttrs (old: {
+        makeWrapperArgs = (old.makeWrapperArgs or [ ]) ++ [
+          "--add-flags"
+          "--no-js-runtimes"
+          "--add-flags"
+          "--js-runtimes=node"
+        ];
+      });
+    })
     vlc
     stress-ng
     texliveFull
-    prismlauncher
+    (callPackage ./sklauncher.nix { })
     (callPackage ./tlauncher.nix { })
     (callPackage ./artcraft-launcher.nix { })
     qbittorrent

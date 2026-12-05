@@ -108,10 +108,9 @@ sudo systemctl disable ...
 
 ## Как откатиться
 
-- Самый надежный способ: выбрать предыдущую generation в GRUB при старте.
-- Из рабочей системы: `sudo nixos-rebuild switch --rollback` или `nh os rollback`.
-- Для Home Manager: `home-manager switch --rollback`.
-- Для git-конфига: `git diff`, затем точечно вернуть файл через `git restore path`, если вы уверены.
+- После неудачного `test` перезагрузитесь в сохранённое рабочее поколение.
+- После неудачного `switch` выберите рабочее поколение в GRUB или [откатите системный профиль на одно поколение](nixos/rollback.md#после-неудачного-switch).
+- Чтобы вернуть только правку Home Manager, [исправьте нужные строки в Git-конфиге и пересоберите NixOS](nixos/rollback.md#rollback-home-manager).
 
 Подробно: [nixos/rollback.md](nixos/rollback.md) и [emergency.md](emergency.md).
 

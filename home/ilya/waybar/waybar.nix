@@ -57,7 +57,7 @@
           "class<([Ss]team|steam_app_.*)>" = " ";
           "class<([Oo]penTTD)>" = " ";
           "class<([Tt][Ll]auncher|Minecraft.*)>" = " ";
-          "class<(org\\.prismlauncher\\.PrismLauncher|prismlauncher)>" = " ";
+          "class<([Ss][Kk]launcher|sklauncher.*)>" = " ";
           "class<(com\\.moonlight_stream\\.Moonlight|[Mm]oonlight)>" = " ";
           "class<(openmw|openmw-launcher|openmw-cs|org\\.openmw\\..*)>" = " 󰍳";
           "class<org\\.kde\\.gwenview>" = " ";

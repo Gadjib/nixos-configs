@@ -115,13 +115,9 @@ rebuild-switch
 
 ## Откат
 
-Если после `test` что-то сломалось, перезагрузитесь или выполните rollback. Если после `switch` система грузится плохо, выберите старую generation в GRUB.
-
-```bash
-sudo nixos-rebuild switch --rollback
-home-manager switch --rollback
-nh os rollback
-```
+- После неудачного `test` перезагрузитесь в сохранённое рабочее поколение. Способ вернуться без перезагрузки описан в [nixos/rollback.md](nixos/rollback.md#после-неудачного-test).
+- После неудачного `switch` выберите рабочее поколение в GRUB или [откатите системный профиль на одно поколение](nixos/rollback.md#после-неудачного-switch).
+- Чтобы вернуть только одну правку Home Manager, [исправьте её в Git-конфиге и пересоберите NixOS](nixos/rollback.md#rollback-home-manager).
 
 ## Обновление документации
 

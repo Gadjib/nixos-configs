@@ -28,12 +28,14 @@ home/ilya/*/*.nix
 
 ## Generations
 
-Каждый успешный `switch` создает поколение. Boot menu позволяет выбрать старое поколение. Home Manager тоже имеет свои generations.
+`switch` сохраняет и активирует системное поколение. Boot menu позволяет выбрать старое поколение вместе с его конфигурацией Home Manager.
 
 ```bash
 nh os info
-home-manager generations
+nixos-rebuild list-generations
 ```
+
+Возврат к рабочему поколению и точечные исправления описаны в [rollback.md](rollback.md).
 
 ## Nix store
 
@@ -76,6 +78,5 @@ journalctl -b -p err
 nh os test /home/ilya/nixos-config
 nh os switch /home/ilya/nixos-config
 nh os info
-sudo nixos-rebuild switch --rollback
-home-manager generations
+nixos-rebuild list-generations
 ```

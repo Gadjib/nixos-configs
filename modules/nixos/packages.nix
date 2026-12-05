@@ -80,6 +80,8 @@ in
     pythonEnvironment
     uv
     go
+    ocaml
+    ocamlPackages.ocaml-lsp
     rustup
 
     wineWow64Packages.stagingFull

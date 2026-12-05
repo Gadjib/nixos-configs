@@ -19,7 +19,7 @@ duf
 dust /nix/store
 df -h /boot
 nh os info
-home-manager generations
+nixos-rebuild list-generations
 ```
 
 ## Безопасная чистка
@@ -30,11 +30,7 @@ home-manager generations
 sudo nix-collect-garbage --delete-older-than 14d
 ```
 
-Home Manager:
-
-```bash
-home-manager expire-generations "-14 days"
-```
+Встроенная конфигурация Home Manager хранится в системных поколениях. Их сохранность важна и для отката пользовательских настроек.
 
 ## Агрессивная чистка
 
@@ -89,5 +85,4 @@ dust /nix/store
 nh os info
 sudo nix-collect-garbage --delete-older-than 14d
 sudo nix-collect-garbage -d
-home-manager expire-generations "-14 days"
 ```

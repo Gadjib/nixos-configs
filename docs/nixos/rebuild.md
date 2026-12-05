@@ -24,9 +24,11 @@ sudo nixos-rebuild switch --flake /home/ilya/nixos-config#thinkpad-nix
 sudo nixos-rebuild boot --flake /home/ilya/nixos-config#thinkpad-nix
 ```
 
-- `test`: собрать и активировать до reboot, не делать boot default.
+- `test`: собрать и активировать до reboot без изменения системного профиля и загрузочного поколения по умолчанию.
 - `switch`: собрать, активировать и сделать boot default.
 - `boot`: собрать и сделать boot default, но не активировать сейчас.
+
+Возврат к рабочей конфигурации после [`test`](rollback.md#после-неудачного-test) и [`switch`](rollback.md#после-неудачного-switch) описан в инструкции по откату.
 
 ## nh
 
@@ -121,5 +123,4 @@ git add -A
 git commit -m "Describe the configuration change"
 nh os switch /home/ilya/nixos-config
 sudo nixos-rebuild test --flake /home/ilya/nixos-config#thinkpad-nix
-sudo nixos-rebuild switch --rollback
 ```

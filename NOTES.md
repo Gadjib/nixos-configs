@@ -880,15 +880,22 @@ ordinary application data remains shared under the same Unix user and HOME.
 - Do not replace this with separate global `XDG_CONFIG_HOME` or
   `XDG_DATA_HOME` values: that would unnecessarily split ordinary application
   profiles, contrary to the intended design.
-- Plasma's package-provided `drkonqi-coredump-launcher@.service` has a Home
-  Manager `ExecCondition` drop-in. The graphical crash reporter starts only
-  while a real Wayland or local X11 socket exists. This preserves normal
-  DrKonqi behavior in a live Plasma session but prevents a compositor-shutdown
-  crash from making DrKonqi abort without a display and recursively report its
-  own aborts.
-  The drop-in also sets `LimitCORE=0`: the socket check can race compositor
-  shutdown, so a launcher that still aborts must not generate another core
-  and recursively trigger itself. Other applications retain normal coredumps.
+- Plasma's `drkonqi-coredump-launcher@.service` runs its launcher with
+  `-platform offscreen`. The launcher formats notifications for D-Bus and can
+  start even as Wayland or X11 disappears during logout. It passes separate
+  arguments to the crash reporter, so graphical reports use the session
+  display. System coredump collection and the launcher socket retain their
+  package defaults.
+  To verify a normal logout and login without rebooting, save the output of
+  `date --iso-8601=seconds` before logging out. After logging in, set `since`
+  to that timestamp and check for new launcher coredumps and processor failures.
+
+  ```sh
+  journalctl -b --since "$since" -o json --output-fields=COREDUMP_USER_UNIT |
+    jq -r '.COREDUMP_USER_UNIT // empty | select(startswith("drkonqi-coredump-launcher@"))'
+  journalctl -b --since "$since" -u 'drkonqi-coredump-processor@*.service' \
+    --grep 'Failed with result'
+  ```
 
 ## Пользовательские Пакеты
 
@@ -1294,19 +1301,12 @@ window, workspace or hotplug service. Laptop resolution, scale, workspaces,
 focus and pointer navigation retain their normal behavior. Waybar remains on
 eDP-1 and is included in the mirrored framebuffer.
 
-Hyprland 0.55.4 already fits mirrors proportionally, but offers no configurable
-extra padding. The local patch `modules/nixos/patches/hyprland-epson-mirror-padding.patch`
-adds a safe-area factor to both mirror rendering and damage mapping. Only an
-EPSON PJ on HDMI-A-1 at 1920x1080 mirroring eDP-1 at 1920x1200 is affected:
-the whole source is scaled to 1600x1000, centered with black margins of 160 px
-left/right and 40 px top/bottom. The signal remains FHD; the useful picture is
-1600x1000. Margin sufficiency must be verified visually on the projector.
-Other mirror destinations retain upstream rendering behavior.
-
-`modules/nixos/desktop.nix` applies the patch through a Hyprland package overlay
-shared with Home Manager. This requires compiling Hyprland and starting a new
-Hyprland session after switch; config reload alone cannot update the running
-renderer. Recheck patch application and both geometry paths on Hyprland updates.
+The Epson overscan patch and its Hyprland package overlay were removed on
+2026-11-01 so the standard Nixpkgs Hyprland package can use the binary cache.
+Native proportional mirroring remains enabled, without the extra safe-area
+padding previously provided by the patch. The projector may crop the edges
+again if its own overscan is enabled. Starting a new Hyprland session after
+switch is required to replace the running patched compositor.
 The previous wl-mirror services and projector-layout.sh have been removed;
 their earlier implementation is recoverable from commit b0c0238.
 
@@ -1728,6 +1728,7 @@ Rofi используется для:
 - Wi-Fi menu;
 - Bluetooth menu;
 - password prompt in Wi-Fi menu.
+
 `rofi.nix` patches Rofi 2.0's global key action handler to ignore events when
 there is no active view. A captured Wayland crash dispatched a keyboard event
 inside `wayland_window_mode_destroy` during cleanup, then dereferenced the
@@ -1988,11 +1989,9 @@ systemctl --user restart waybar.service
 
 Если desktop сломан, выбирать предыдущую NixOS generation в GRUB.
 
-Если терминал доступен:
-
-```bash
-sudo nixos-rebuild switch --rollback
-```
+После неудачного `test` перезагрузиться в сохранённое рабочее поколение. После
+неудачного `switch` из терминала [откатить системный профиль на одно поколение](docs/nixos/rollback.md#после-неудачного-switch).
+Чтобы вернуть одну пользовательскую настройку, [исправить нужные строки Home Manager](docs/nixos/rollback.md#rollback-home-manager) и пересобрать NixOS.
 
 KDE Plasma в SDDM остается fallback-сессией.
 

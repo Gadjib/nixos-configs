@@ -39,19 +39,31 @@ git diff
 
 Исправьте конфиг или верните проблемное изменение.
 
-## Rollback из рабочей системы
+## Если сломалось после test
+
+Перезагрузитесь в сохранённое рабочее поколение. Если сохранённый системный профиль рабочий, можно активировать его без перезагрузки.
+
+```bash
+sudo /nix/var/nix/profiles/system/bin/switch-to-configuration test
+```
+
+## Если сломалось после switch
+
+Найдите строку с `True` в столбце `Current`. Предыдущее поколение — сохранённое поколение с наибольшим номером меньше текущего.
+
+```bash
+nixos-rebuild list-generations
+```
+
+Если предыдущее поколение рабочее, выполните команду один раз.
 
 ```bash
 sudo nixos-rebuild switch --rollback
-nh os rollback
-home-manager switch --rollback
 ```
 
-Если flake-команда нужна вручную:
+Проверьте новое `Current` и `readlink -f /run/current-system`. Системное поколение включает Home Manager. Если нужно исправить только пользовательскую настройку или выбрать конкретное поколение, см. [nixos/rollback.md](nixos/rollback.md).
 
-```bash
-sudo nixos-rebuild switch --flake /home/ilya/nixos-config#thinkpad-nix
-```
+Перед возвратом на поколение со старым скриптом [изоляции Plasma и Hyprland](system-overview.md#независимость-hyprland-и-plasma) штатно выйдите из Hyprland, если сессия ещё работает.
 
 ## Проверить место на диске
 
@@ -146,7 +158,7 @@ systemctl status NetworkManager
 journalctl -b -p warning
 journalctl -b -p err
 nh os info
-home-manager generations
+journalctl -b -u home-manager-ilya.service
 hyprctl monitors
 ```
 
@@ -166,7 +178,6 @@ git diff
 systemctl status display-manager
 journalctl -b -p err
 df -h /boot
-sudo nixos-rebuild switch --rollback
 sudo systemctl restart NetworkManager
 bash
 ```

@@ -15,13 +15,9 @@ sudo nixos-rebuild switch --flake .#thinkpad-nix
 
 ## Rollback
 
-```bash
-# boot menu: выбрать старую generation
-sudo nixos-rebuild switch --rollback
-nh os rollback
-home-manager switch --rollback
-git restore path
-```
+- После `test` вернитесь в сохранённое рабочее поколение [перезагрузкой или активацией системного профиля](../nixos/rollback.md#после-неудачного-test).
+- После `switch` выберите рабочее поколение в GRUB или [откатите системный профиль на одно поколение](../nixos/rollback.md#после-неудачного-switch). Список поколений показывает `nixos-rebuild list-generations`.
+- Для одной правки Home Manager [измените нужные строки и пересоберите NixOS](../nixos/rollback.md#rollback-home-manager).
 
 ## GC
 
@@ -46,9 +42,8 @@ nvim modules/nixos/packages.nix
 ## Home Manager
 
 ```bash
-home-manager generations
-home-manager packages
-home-manager switch --rollback
+systemctl status home-manager-ilya.service
+journalctl -b -u home-manager-ilya.service
 ```
 
 ## Flakes

@@ -6,6 +6,8 @@
       size = 11;
     };
     settings = {
+      # Let Hyprland tile new windows instead of restoring maximized state.
+      remember_window_size = false;
       cursor_shape = "beam";
       scrollback_lines = 10000;
       enable_audio_bell = false;
