@@ -606,8 +606,10 @@ Bitwarden Desktop остается на отдельном `nixpkgs-unstable` in
 Так security-sensitive приложения обновляются точечно без перевода
 всей системы на unstable/master. Home Manager получает
 `pkgsUnstable` через `home-manager.extraSpecialArgs`.
-Текущий pin `nixpkgs-codex` от `2026-10-16` предоставляет Codex CLI
-`0.162.1`; pin `nixpkgs-unstable` от `2026-10-14` — Bitwarden Desktop
+Codex CLI `0.177.4` закреплён на ревизии из
+[PR Nixpkgs #600896](https://github.com/NixOS/nixpkgs/pull/600896).
+После слияния PR следующий обычный update `nixpkgs-codex` снова возьмёт
+ревизию из `master`. Pin `nixpkgs-unstable` от `2026-10-14` — Bitwarden Desktop
 `2026.9.1`. Версию Electron выбирает upstream derivation Bitwarden;
 глобального исключения `permittedInsecurePackages` для старого Electron нет.
 После обновления input нужно проверить запуск Codex, разблокировку vault,
