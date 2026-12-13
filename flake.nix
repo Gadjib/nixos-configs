@@ -4,7 +4,6 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-codex.url = "github:NixOS/nixpkgs/master";
     nixpkgs-telegram.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
@@ -17,7 +16,6 @@
       self,
       nixpkgs,
       nixpkgs-unstable,
-      nixpkgs-codex,
       nixpkgs-telegram,
       home-manager,
       ...
@@ -28,9 +26,6 @@
         inherit system;
         config.allowUnfree = true;
       };
-      pkgsCodex = import nixpkgs-codex {
-        inherit system;
-      };
       pkgsTelegram = import nixpkgs-telegram {
         inherit system;
       };
@@ -39,7 +34,7 @@
       nixosConfigurations.thinkpad-nix = nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = {
-          inherit self pkgsUnstable pkgsCodex;
+          inherit self pkgsUnstable;
         };
         modules = [
           ./hosts/nixos/configuration.nix

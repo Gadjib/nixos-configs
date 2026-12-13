@@ -599,17 +599,16 @@ accelerated video decoder. `libva-utils` установлен для прове�
 В `environment.systemPackages` находятся Kitty, Thunderbird, Dolphin, Kate, Krita, GIMP, Thunar,
 `nwg-look`, `qt5ct`, `qt6ct`, Papirus, Bibata, pavucontrol, blueman,
 brightness/audio helpers, hardware/network diagnostics including `efibootmgr`
-и `os-prober`, compiler/dev tools. Codex берется из отдельного
-`nixpkgs-codex` input, закрепленного на `nixpkgs/master`, потому что
-`nixos-unstable` может отставать от самого свежего релиза Codex.
+и `os-prober`, compiler/dev tools. [Пакет Codex](modules/nixos/codex-bin.nix)
+распаковывает официальный Linux-релиз `0.177.4` с закреплённой SHA-256.
+При обновлении версии нужно сверить SHA-256 полного архива релиза. Для
+`codex-voice-host` пакет задаёт путь к загрузчику glibc из Nix store и
+обновляет контрольную сумму этого файла в манифесте.
 Bitwarden Desktop остается на отдельном `nixpkgs-unstable` input.
 Так security-sensitive приложения обновляются точечно без перевода
 всей системы на unstable/master. Home Manager получает
 `pkgsUnstable` через `home-manager.extraSpecialArgs`.
-Codex CLI `0.177.4` закреплён на ревизии из
-[PR Nixpkgs #600896](https://github.com/NixOS/nixpkgs/pull/600896).
-После слияния PR следующий обычный update `nixpkgs-codex` снова возьмёт
-ревизию из `master`. Pin `nixpkgs-unstable` от `2026-10-14` — Bitwarden Desktop
+Pin `nixpkgs-unstable` от `2026-10-14` — Bitwarden Desktop
 `2026.9.1`. Версию Electron выбирает upstream derivation Bitwarden;
 глобального исключения `permittedInsecurePackages` для старого Electron нет.
 После обновления input нужно проверить запуск Codex, разблокировку vault,

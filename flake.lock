@@ -37,22 +37,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-codex": {
-      "locked": {
-        "lastModified": 1797119385,
-        "narHash": "sha256-Tje6ie2YkeUUcIDJl2O5JDjgzACn8GeB7cL5dsCSQLk=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "f703eb9ad19fcbb93e8f4df754e84fd6f33a70be",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "master",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "nixpkgs-telegram": {
       "locked": {
         "lastModified": 1795761588,
@@ -89,7 +73,6 @@
       "inputs": {
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-codex": "nixpkgs-codex",
         "nixpkgs-telegram": "nixpkgs-telegram",
         "nixpkgs-unstable": "nixpkgs-unstable"
       }

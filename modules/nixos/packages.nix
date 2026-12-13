@@ -1,4 +1,4 @@
-{ pkgs, pkgsCodex, ... }:
+{ pkgs, ... }:
 
 let
   pythonEnvironment = import ../../lib/python-environment.nix { inherit pkgs; };
@@ -90,6 +90,6 @@ in
     vulkan-tools
     libva-utils
 
-    pkgsCodex.codex
+    (callPackage ./codex-bin.nix { })
   ];
 }
