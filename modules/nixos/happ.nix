@@ -4,22 +4,7 @@ let
   happ = pkgs.callPackage ../../home/ilya/packages/happ.nix { };
 
   secureHappSocket = pkgs.writeShellScript "secure-happd-socket" ''
-    set -eu
-
-    attempt=0
-    while [ "$attempt" -lt 100 ]; do
-      if [ -S /tmp/happd.sock ]; then
-        ${pkgs.coreutils}/bin/chown root:users /tmp/happd.sock
-        ${pkgs.coreutils}/bin/chmod 0660 /tmp/happd.sock
-        exit 0
-      fi
-
-      attempt=$((attempt + 1))
-      ${pkgs.coreutils}/bin/sleep 0.05
-    done
-
-    echo "happd did not create /tmp/happd.sock within 5 seconds" >&2
-    exit 1
+    exec ${pkgs.python3}/bin/python3 -I ${./secure_happ_socket.py}
   '';
 in
 {

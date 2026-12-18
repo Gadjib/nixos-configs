@@ -1047,10 +1047,19 @@ after creating `tun0`; the networking section documents why the kernel IPv6
 control plane must remain present even though IPv6 traffic stays disabled.
 `Restart=always` matches upstream because a newly upgraded GUI may ask an older
 daemon to exit successfully before systemd starts the matching binary.
-`/var/lib/happd` remains the daemon's private state directory. The upstream hard-coded
-`/tmp/happd.sock` path remains shared with the desktop client, but an
-`ExecStartPost` guard changes it to `root:users 0660` after every daemon start;
-the desktop session therefore does not need a logout before it can reconnect.
+`/var/lib/happd` remains the daemon's private state directory.
+
+Путь `/tmp/happd.sock` зафиксирован в Happ. После перезапуска там может остаться
+сокет предыдущего процесса. Проверка одного лишь типа файла позволяла
+`ExecStartPost` завершиться до создания нового сокета с правами `0666`.
+Теперь [secure_happ_socket.py](modules/nixos/secure_happ_socket.py) до пяти секунд
+ждёт слушающий сокет по этому пути среди дескрипторов `$MAINPID` через
+`/proc/net/unix` и `/proc/$MAINPID/fd`. Скрипт не подключается к демону и
+не удаляет файлы. Он проверяет владельца root, закрепляет сокет через
+`O_PATH | O_NOFOLLOW`, устанавливает группу `users` и режим `0660`, затем
+повторно проверяет файл, права и слушателя. Это ограничение после создания
+сокета, поэтому краткое окно доступа при запуске остаётся. Пользователь
+`ilya` уже состоит в `users`. После запуска проверить `stat -c '%U:%G %a' /tmp/happd.sock` (ожидается `root:users 660`) и подключение VPN из GUI.
 Этот же модуль создает compatibility symlink для HWID:
 `/var/lib/dbus/machine-id -> /etc/machine-id` через `systemd.tmpfiles.rules`.
 Happ получает machine id через Qt `machineUniqueId()`, а на NixOS с
@@ -1770,6 +1779,7 @@ Rofi theme is opaque: `bg = #24273a`, `surface = #363a4f`.
 - copy on select
 - `Ctrl+Shift+C` / `Ctrl+Shift+V`
 - opacity `0.82`
+- удалённое управление отключено штатным значением `allow_remote_control no`
 
 ## Fish
 
